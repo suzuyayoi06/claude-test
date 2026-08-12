@@ -25,8 +25,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-import yaml
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_HOST = "http://127.0.0.1:50021"
 
@@ -72,9 +70,34 @@ def find_speaker(host: str, name: str, style: str) -> int:
 
 
 def load_lines(name: str) -> tuple[dict, list[dict]]:
+    """台本を読む。
+
+    まず voicevox/<name>.manifest.json を見る。make_voicevox_text.py が
+    書き出したもので、必要な項目 (id / text / yomi) が揃っていて、
+    標準ライブラリだけで読める。
+
+    このツールは手元の Mac で動かすが、Homebrew の Python は PEP 668 で
+    保護されていて pip install が弾かれる。追加インストールなしで動かせる
+    ように、YAML ではなくこちらを既定の入力にしている。
+    """
+    manifest = ROOT / "voicevox" / f"{name}.manifest.json"
+    if manifest.exists():
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        return data, data.get("lines") or []
+
+    # manifest が無いときだけ台本を直接読む。ここは PyYAML が要る。
     path = ROOT / "scripts" / f"{name}.yaml"
     if not path.exists():
-        sys.exit(f"台本が無い: {path}")
+        sys.exit(f"台本も manifest も無い: {manifest} / {path}")
+    try:
+        import yaml
+    except ModuleNotFoundError:
+        sys.exit(
+            f"{manifest} が無いため台本を直接読もうとしたが、PyYAML が入っていない。\n"
+            "クラウド側で make voicevox を実行して manifest を作り直すか、\n"
+            "仮想環境を作って PyYAML を入れる:\n"
+            "  python3 -m venv .venv && .venv/bin/pip install pyyaml"
+        )
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     return data, data.get("lines") or []
 

@@ -125,9 +125,13 @@ make voiced-ep01                             # 再レンダリングして音声
 Mac に必要なもの:
 
 - VOICEVOX アプリ（起動しておく）
-- `brew install ffmpeg`
+- `brew install ffmpeg`（音声を貼るときだけ。`--check` と書き出しには不要）
 - LaTeX（映像もローカルで作るなら）: `brew install --cask mactex-no-gui`（数 GB）
   映像はクラウド側で作るなら不要
+
+`voicevox_synth.py` は **Python の追加パッケージを必要としない**。Homebrew の
+Python は PEP 668 で保護されていて `pip install` が弾かれるため、台本ではなく
+`voicevox/<name>.manifest.json` を読む形にしてある（標準ライブラリだけで済む）。
 
 ### クラウド側だけで作業する場合
 
