@@ -57,14 +57,22 @@ audio/               VOICEVOX で書き出した wav の置き場
 そこで、その前後だけを自動化している:
 
 ```
-scripts/ep01_proof.yaml          台本を書く（ここは iPhone から指示するだけでよい）
+scripts/ep01_proof.yaml       台本を書く            ← iPhone から指示するだけ
         ↓  make voicevox
-build/voicevox/ep01_proof.txt    VOICEVOX の「テキスト読み込み」に渡す（1行 = 1音声）
-        ↓  手元の VOICEVOX（ずんだもんを選択 → 音声書き出し）
-audio/ep01_proof/*.wav
-        ↓  リポジトリに置く
-        映像と自動で合成
+voicevox/ep01_proof.txt       VOICEVOX 読み込み用    ← iPhone から指示するだけ
+        ↓  git pull
+     ここだけ手元の Mac
+     VOICEVOX を開く → ずんだもんを選択 → テキスト読み込み → 音声書き出し（全部）
+        ↓  git push
+audio/ep01_proof/*.wav        映像と合成            ← iPhone から指示するだけ
 ```
+
+Mac 側でやるのは**読み込んで書き出すだけ**で、エピソードごとに1回。
+台本を直したときは、直した行だけ録り直せばよい。
+声を入れないなら Mac は一切不要で、無音の動画は iPhone だけで完結する。
+
+受け渡しは git を通すので、`voicevox/` の生成物と `audio/` の wav は
+どちらも追跡対象にしてある（`build/` の中に置くと gitignore されて渡せない）。
 
 環境のネットワークポリシーで github.com を許可すれば、VOICEVOX ENGINE を
 コンテナ内で直接動かして完全自動化できる。その場合この手順は不要になる。

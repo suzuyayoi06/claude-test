@@ -28,7 +28,11 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
-OUT = ROOT / "build" / "voicevox"
+
+# build/ ではなく追跡対象のディレクトリに出す。
+# ここに出したものは手元の Mac へ git 経由で渡るのが前提なので、
+# レンダリング成果物と一緒に gitignore してしまうと受け渡しができない。
+OUT = ROOT / "voicevox"
 
 
 def convert(path: pathlib.Path, with_speaker: bool) -> pathlib.Path:

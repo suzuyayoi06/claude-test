@@ -4,6 +4,7 @@ build/
 __pycache__/
 *.pyc
 
-# VOICEVOX で書き出した wav は容量が大きいので既定では追跡しない。
-# リポジトリに置いて共有したい場合はこの行を消す。
-audio/**/*.wav
+# audio/ の wav と voicevox/ のテキストは追跡する。
+# 手元の Mac の VOICEVOX との受け渡しを git 経由で行うため、
+# ここを無視するとワークフローが成立しない。
+# 1エピソードあたり wav は数 MB 程度。増えすぎたら git-lfs を検討する。
