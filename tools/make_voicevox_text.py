@@ -50,13 +50,16 @@ def convert(path: pathlib.Path, with_speaker: bool) -> pathlib.Path:
     manifest = []
     for i, ln in enumerate(lines, start=1):
         text = " ".join(str(ln["text"]).split())
-        txt_lines.append(f"{speaker},{text}" if with_speaker else text)
+        # VOICEVOX へ渡すのは yomi のほう。熟語の読みを外させないため。
+        yomi = " ".join(str(ln["yomi"]).split()) if ln.get("yomi") else text
+        txt_lines.append(f"{speaker},{yomi}" if with_speaker else yomi)
         manifest.append(
             {
                 "order": i,
                 "id": ln.get("id", f"L{i:02d}"),
                 "cue": ln.get("cue", ""),
                 "text": text,
+                "yomi": yomi,
                 # VOICEVOX の一括書き出しは連番付きのファイル名になるので、
                 # 並び順で突き合わせる。order が正、ファイル名は当てにしない。
                 "wav": f"{i:03d}.wav",
@@ -83,7 +86,8 @@ def convert(path: pathlib.Path, with_speaker: bool) -> pathlib.Path:
         encoding="utf-8",
     )
 
-    chars = sum(len(m["text"]) for m in manifest)
+    # 発話の長さはかなの字数に効くので、yomi のほうで数える。
+    chars = sum(len(m["yomi"]) for m in manifest)
     # ずんだもんの標準速度はおおよそ 7〜8 文字/秒。動画尺の当たりをつけるのに使う。
     print(f"{stem}: {len(manifest)} 行 / {chars} 文字 / 推定 {chars / 7.5:.0f} 秒")
     print(f"  → {txt_path.relative_to(ROOT)}")

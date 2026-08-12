@@ -90,7 +90,8 @@ class Narration:
                     src = wavs[i].name
                     self.have_audio = True
             if dur is None:
-                dur = max(1.2, len(e["text"]) / CHARS_PER_SEC)
+                # 発話の長さはかなの字数に効くので、あれば yomi のほうで数える。
+                dur = max(1.2, len(e.get("yomi") or e["text"]) / CHARS_PER_SEC)
             self.lines[lid] = {
                 "id": lid,
                 "cue": e.get("cue", ""),
