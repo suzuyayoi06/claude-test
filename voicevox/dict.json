@@ -1,0 +1,28 @@
+{
+  "_comment": [
+    "VOICEVOX のユーザー辞書に登録する数学用語。",
+    "tools/voicevox_dict.py で手元の VOICEVOX に流し込む。",
+    "",
+    "登録しておくと、綴りの工夫なしに漢字のまま正しく読ませられる。",
+    "かなやカタカナで書く回避策は、トークナイザが語を分割してしまうと効かない",
+    "（しゃへん → シャ/ヘンワ、シャヘン → シャ/ヘンワ のように割れた）。",
+    "",
+    "accent_type は 0 が平板、1 以上はその位置のモーラにアクセント核。",
+    "読みはカタカナのみ。--check で実際の読みを確認して調整する。"
+  ],
+  "words": [
+    { "surface": "斜辺",     "pronunciation": "シャヘン",       "accent_type": 0 },
+    { "surface": "対辺",     "pronunciation": "タイヘン",       "accent_type": 0 },
+    { "surface": "底辺",     "pronunciation": "テイヘン",       "accent_type": 0 },
+    { "surface": "鋭角",     "pronunciation": "エイカク",       "accent_type": 0 },
+    { "surface": "鈍角",     "pronunciation": "ドンカク",       "accent_type": 0 },
+    { "surface": "相似",     "pronunciation": "ソウジ",         "accent_type": 0 },
+    { "surface": "三角比",   "pronunciation": "サンカクヒ",     "accent_type": 0 },
+    { "surface": "正弦定理", "pronunciation": "セイゲンテイリ", "accent_type": 0 },
+    { "surface": "余弦定理", "pronunciation": "ヨゲンテイリ",   "accent_type": 0 },
+    { "surface": "単位円",   "pronunciation": "タンイエン",     "accent_type": 0 },
+    { "surface": "外接円",   "pronunciation": "ガイセツエン",   "accent_type": 0 },
+    { "surface": "内接円",   "pronunciation": "ナイセツエン",   "accent_type": 0 },
+    { "surface": "円周角",   "pronunciation": "エンシュウカク", "accent_type": 0 }
+  ]
+}

@@ -4,10 +4,11 @@ QUALITY ?= m          # l=480p15 / m=720p30 / h=1080p60
 MEDIA   := build
 EP      ?= ep01_proof # voice / voice-check の対象
 
-.PHONY: help setup ep01 voiced-ep01 all voicevox voice voice-check clean
+.PHONY: help setup ep01 voiced-ep01 all voicevox voice voice-check voice-dict clean
 
 help:
 	@echo "make setup            # 依存をインストール（初回・新しいセッションごと）"
+	@echo "make voice-dict       # [Mac] 数学用語をユーザー辞書に登録する（初回のみ）"
 	@echo "make voice-check      # [Mac] VOICEVOX がどう読むか確認する"
 	@echo "make voice            # [Mac] VOICEVOX で音声を書き出す"
 	@echo "make voicevox         # 台本を VOICEVOX 用テキストに変換（手作業で渡す場合）"
@@ -39,7 +40,10 @@ all:
 voicevox:
 	$(PY) tools/make_voicevox_text.py
 
-# ここから2つは手元の Mac 専用（VOICEVOX アプリの起動が要る）
+# ここから3つは手元の Mac 専用（VOICEVOX アプリの起動が要る）
+voice-dict:
+	$(PY) tools/voicevox_dict.py
+
 voice-check:
 	$(PY) tools/voicevox_synth.py $(EP) --check
 
