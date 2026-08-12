@@ -42,6 +42,18 @@ def convert(path: pathlib.Path, with_speaker: bool) -> pathlib.Path:
     if not lines:
         raise SystemExit(f"{path.name}: lines が空")
 
+    # yomi の空白は VOICEVOX にアクセント句の区切りとして解釈され、
+    # そこに読点相当の間が入ってぶつ切りになる。読みを揃えるつもりで
+    # 空白を挟むと逆にリズムを壊すので、書けないようにしておく。
+    # 間を置きたいところには読点を書く。
+    spaced = [ln["id"] for ln in lines if ln.get("yomi") and (" " in ln["yomi"] or "　" in ln["yomi"])]
+    if spaced:
+        raise SystemExit(
+            f"{path.name}: yomi に空白が入っている → {', '.join(spaced)}\n"
+            "空白はアクセント句の区切りとして解釈され、そこに間が入って読みがぶつ切りになる。\n"
+            "空白を詰め、間を置きたいところにだけ読点を書くこと。"
+        )
+
     OUT.mkdir(parents=True, exist_ok=True)
     stem = path.stem
 
