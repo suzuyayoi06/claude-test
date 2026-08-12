@@ -39,11 +39,35 @@ make voicevox       # 台本を VOICEVOX 用テキストに変換
 src/theme.py         色とサイズ。色は「論理上の役割」に対応させる（前提=緑 / 主張=青 / 根拠=黄 / 結論=赤）
 src/components.py    ProofBoard, 前提・主張・適用範囲の枠、シーンの土台
 src/figures.py       図形パーツ
+src/narration.py     台本と音声の長さを読む
 src/scenes/          各回のシーン
 scripts/             ナレーション台本 (YAML)
-tools/               台本 → VOICEVOX 変換など
+voicevox/            VOICEVOX 読み込み用テキスト（自動生成・Mac へ渡す）
 audio/               VOICEVOX で書き出した wav の置き場
+tools/               台本 → VOICEVOX 変換、音声の合成
 ```
+
+## 尺の合わせ方
+
+映像側で `wait()` の秒数を手で決めると、必ず音声とずれる。そこで向きを逆にして、
+**音声の長さを正とし、映像がそれに合わせる**。
+
+シーンの各場面は台本の行に結びつけてある。
+
+```python
+with self.narrate("L08"):
+    self.show_step(board.step("2組の角がそれぞれ等しい（AA 相似条件）", ...))
+```
+
+`narrate()` は中の演出が音声より短ければ足りない分だけ待つ。同時に
+「その行が何秒地点から始まるか」を `build/timing/<name>.json` に記録し、
+`tools/mux_audio.py` がその位置に wav を貼る。
+
+音声がまだ無い段階では文字数から秒数を見積もるので、録る前でも動画は作れる。
+あとで wav を置いて再レンダリングすれば、見積もりが実測に置き換わって尺が合う。
+
+**シーンに `wait()` を直接書かないこと。** 書くと音声とずれる。
+
 
 ## 音声（ずんだもん）について
 
@@ -64,7 +88,9 @@ voicevox/ep01_proof.txt       VOICEVOX 読み込み用    ← iPhone から指�
      ここだけ手元の Mac
      VOICEVOX を開く → ずんだもんを選択 → テキスト読み込み → 音声書き出し（全部）
         ↓  git push
-audio/ep01_proof/*.wav        映像と合成            ← iPhone から指示するだけ
+audio/ep01_proof/*.wav
+        ↓  make voiced-ep01
+build/final/ep01_proof.mp4    完成                  ← iPhone から指示するだけ
 ```
 
 Mac 側でやるのは**読み込んで書き出すだけ**で、エピソードごとに1回。

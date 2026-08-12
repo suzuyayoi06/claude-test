@@ -7,6 +7,9 @@
 
 from __future__ import annotations
 
+import json
+from contextlib import contextmanager
+
 import numpy as np
 from manim import (
     DOWN,
@@ -24,6 +27,7 @@ from manim import (
     Write,
 )
 
+from narration import ROOT, Narration
 from theme import (
     C_CAUTION,
     C_CLAIM,
@@ -192,7 +196,58 @@ class MathScene(Scene):
 
     # ── 演出のテンポ（短い動画にするため、ここを一括で調整できるようにする）──
     T_STEP = 0.9  # 1ステップの描画時間
-    T_HOLD = 0.7  # ステップ間の間
+    T_HOLD = 0.25  # ステップ直後の最小の間（実際の長さは narrate() が音声に合わせる）
+
+    # ── ナレーション ────────────────────────────────
+    def setup_narration(self, name: str) -> None:
+        """このシーンに対応する台本を読み込む。construct の先頭で呼ぶ。"""
+        self.narration = Narration(name)
+        self._narration_name = name
+        self._timing: list[dict] = []
+        print(self.narration.summary())
+
+    @contextmanager
+    def narrate(self, line_id: str):
+        """1行のナレーションに対応する場面を囲む。
+
+        中の演出が音声より短ければ、足りない分だけ待って尺を合わせる。
+        逆に演出のほうが長い場合は待たない（音声が先に終わって間が空く）。
+
+        同時に「その行が何秒地点から始まるか」を記録する。この記録を使って
+        tools/mux_audio.py が wav を正しい位置に貼る。
+        """
+        start = self.time
+        yield
+        need = self.narration.duration(line_id)
+        visual = self.time - start
+        if visual < need:
+            self.wait(need - visual)
+        self._timing.append(
+            {
+                "id": line_id,
+                "start": round(start, 3),
+                "duration": round(need, 3),
+                "visual": round(visual, 3),
+            }
+        )
+
+    def tear_down(self) -> None:
+        """各行の開始秒を書き出す。音声を貼る位置はこれが正になる。"""
+        super().tear_down()
+        if not getattr(self, "_timing", None):
+            return
+        out = ROOT / "build" / "timing" / f"{self._narration_name}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
+            json.dumps(
+                {"name": self._narration_name, "total": round(self.time, 3), "lines": self._timing},
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(f"[narration] タイミングを書き出した → {out.relative_to(ROOT)}")
 
     def title_card(self, number: str, title: str, subtitle: str = "") -> None:
         no = jp(f"#{number}", size=FS_SUB, color=C_MUTED)
