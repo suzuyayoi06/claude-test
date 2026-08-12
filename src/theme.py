@@ -11,7 +11,9 @@ from manim import config
 BG = "#0E1117"
 
 # ── 日本語フォント（fonts-ipafont-gothic で導入済み）──
-JP_FONT = "IPAGothic"
+# IPAGothic は等幅なので日本語の文章がすかすかになる。
+# プロポーショナル版の IPAPGothic のほうが字間が締まって読みやすい。
+JP_FONT = "IPAPGothic"
 
 # ── 論理上の役割 → 色 ───────────────────────────────
 C_TEXT = "#E6EDF3"  # 通常の本文・数式
@@ -23,17 +25,19 @@ C_MUTED = "#8B949E"  # 補足・注釈
 C_CAUTION = "#FFA657"  # 適用範囲の注意
 
 # ── 文字サイズ ──────────────────────────────────────
-FS_TITLE = 46
-FS_SUB = 28
-FS_BODY = 32
-FS_MATH = 34
-FS_REASON = 22
-FS_NOTE = 24
+# スマホの画面で読めることを基準にする。PC で見て「大きすぎる」くらいが
+# ちょうどよい。小さくする方向の調整は、必ず実機の見え方を確認してから。
+FS_TITLE = 60
+FS_SUB = 34
+FS_BODY = 40
+FS_MATH = 46
+FS_REASON = 30
+FS_NOTE = 32
 
 # ── レイアウト（Manim の既定フレームは 14.22 x 8）────
-X_LEFT = -6.4  # 数式を左揃えする x 座標
-X_RIGHT = 6.4  # 根拠を右揃えする x 座標
-Y_TOP = 3.1  # 本文の書き出し y 座標
+X_LEFT = -6.2  # 数式を左揃えする x 座標
+X_RIGHT = 6.2  # 右揃えする x 座標
+Y_TOP = 2.5  # 本文の書き出し y 座標
 
 
 def apply() -> None:

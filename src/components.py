@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 from manim import (
     DOWN,
     LEFT,
@@ -78,45 +79,65 @@ class Labeled(VGroup):
         self.frame, self.head, self.body = frame, head, body
 
 
+# MathTex と Text の見た目の高さを揃えるための係数。
+# LaTeX は同じ font_size でも小さく出るため、数式側をこの倍率で拡大する。
+MATH_SCALE = 1.4
+
+
+def stack(lines: tuple[str, ...], color: str, size: int = FS_NOTE) -> VGroup:
+    """枠の中身を組む。
+
+    `$...$` で囲んだ行は LaTeX（MathTex）で描く。数式を日本語フォントで
+    描くと桁やアルファベットが等幅になって不格好なので、行単位で描き分ける。
+    1行の中で日本語と数式を混ぜることはしない（LaTeX 側に CJK 設定が要るため）。
+    MathTex は同じ font_size 指定でも Text より 3〜4 割小さく出るので、
+    見た目の高さが揃うように倍率で持ち上げる。
+    """
+    items = []
+    for s in lines:
+        if len(s) >= 2 and s.startswith("$") and s.endswith("$"):
+            items.append(MathTex(s[1:-1], font_size=int(size * MATH_SCALE), color=color))
+        else:
+            items.append(jp(s, size=size, color=color))
+    return VGroup(*items).arrange(DOWN, buff=0.26, aligned_edge=LEFT)
+
+
 def given_box(*lines: str) -> Labeled:
     """前提（仮定）。証明が何を出発点にしているかを最初に固定する。"""
-    body = VGroup(*[jp(s, size=FS_NOTE, color=C_GIVEN) for s in lines]).arrange(
-        DOWN, buff=0.18, aligned_edge=LEFT
-    )
-    return Labeled("前提", body, color=C_GIVEN)
+    return Labeled("前提", stack(lines, C_GIVEN), color=C_GIVEN)
 
 
 def claim_box(*lines: str) -> Labeled:
     """主張（これから証明する命題）。証明前に必ず明示する。"""
-    body = VGroup(*[jp(s, size=FS_NOTE, color=C_CLAIM) for s in lines]).arrange(
-        DOWN, buff=0.18, aligned_edge=LEFT
-    )
-    return Labeled("主張", body, color=C_CLAIM)
+    return Labeled("主張", stack(lines, C_CLAIM), color=C_CLAIM)
 
 
 def caution_box(*lines: str) -> Labeled:
     """適用範囲の注意。公式が「いつ使えないか」を言わないのは嘘に近い。"""
-    body = VGroup(*[jp(s, size=FS_NOTE, color=C_CAUTION) for s in lines]).arrange(
-        DOWN, buff=0.18, aligned_edge=LEFT
-    )
-    return Labeled("適用範囲", body, color=C_CAUTION)
+    return Labeled("適用範囲", stack(lines, C_CAUTION), color=C_CAUTION)
 
 
 class ProofBoard(VGroup):
     """証明ステップを上から積み上げる板。
 
     step() は reason を必須引数にしている。根拠なしの行は作れない。
+
+    根拠は数式と同じ行ではなく、1段下げた次の行に置く。横に並べると
+    スマホでは文字を小さくせざるを得ず、長い根拠が数式に食い込む。
+    縦に積めば両方とも画面幅をめいっぱい使える。
     """
 
-    def __init__(self, top: float = Y_TOP, gap: float = 0.92, indent: float = 0.85):
+    def __init__(self, top: float = Y_TOP, gap: float = 0.55, indent: float = 0.95):
         super().__init__()
-        self._top = top
-        self._gap = gap
+        self._cursor = top  # 次の行の上端
+        self._gap = gap  # ステップ間の余白
         self._indent = indent
         self.rows: list[VGroup] = []
 
-    def _y(self) -> float:
-        return self._top - self._gap * len(self.rows)
+    def _place(self, mob: VGroup, left: float, top: float) -> None:
+        """左端と上端を指定して置く。行の高さが可変なのでこの形が扱いやすい。"""
+        mob.align_to(np.array([left, 0.0, 0.0]), LEFT)
+        mob.align_to(np.array([0.0, top, 0.0]), UP)
 
     def step(
         self,
@@ -136,29 +157,33 @@ class ProofBoard(VGroup):
         if (math is None) == (text is None):
             raise ValueError("math と text はどちらか一方だけを指定する")
 
-        y = self._y()
-        num = jp(f"({len(self.rows) + 1})", size=FS_REASON, color=C_MUTED)
-        num.move_to([X_LEFT, y, 0], aligned_edge=LEFT)
-
         if math is not None:
             body = MathTex(math, font_size=size or FS_MATH, color=color)
         else:
             body = jp(text, size=size or FS_NOTE, color=color)
-        body.move_to([X_LEFT + self._indent, y, 0], aligned_edge=LEFT)
-
         why = jp(f"∵ {reason}", size=FS_REASON, color=C_REASON)
-        why.move_to([X_RIGHT, y, 0], aligned_edge=RIGHT)
 
-        row = VGroup(num, body, why)
+        col = VGroup(body, why).arrange(DOWN, buff=0.26, aligned_edge=LEFT)
+        self._place(col, X_LEFT + self._indent, self._cursor)
+
+        num = jp(f"({len(self.rows) + 1})", size=FS_REASON, color=C_MUTED)
+        num.align_to(np.array([X_LEFT, 0.0, 0.0]), LEFT)
+        num.set_y(body.get_center()[1])
+
+        row = VGroup(num, col)
         row.num, row.body, row.why = num, body, why
         self.rows.append(row)
         self.add(row)
+
+        self._cursor -= col.height + self._gap
         return row
 
     def qed(self) -> MathTex:
         mark = MathTex(r"\blacksquare", font_size=FS_MATH, color=C_RESULT)
-        mark.move_to([X_RIGHT, self._y(), 0], aligned_edge=RIGHT)
+        mark.align_to(np.array([X_RIGHT, 0.0, 0.0]), RIGHT)
+        mark.align_to(np.array([0.0, self._cursor, 0.0]), UP)
         self.add(mark)
+        self._cursor -= mark.height + self._gap
         return mark
 
 
