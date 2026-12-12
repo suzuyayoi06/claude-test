@@ -10,10 +10,12 @@ class S01Hook(Base):
         t2 = J(r"\textbf{循環している？}", size=72, color=WARN_C)
         title = VGroup(t1, t2).arrange(DOWN, buff=0.5).move_to(UP * 0.4)
         st = T("定義・面積・内積の話", size=28, color=DIM).next_to(title, DOWN, buff=0.7)
+        self.say("title", gap=1.0)
         self.play(Write(t1), run_time=1.6)
         self.play(FadeIn(t2, scale=1.2), run_time=0.8)
         self.play(FadeIn(st), run_time=0.6)
-        self.wait(2.6)
+        self.wait(1.0)
+        self.flush()
         self.play(FadeOut(VGroup(title, st)), run_time=0.7)
 
         self.show_header()

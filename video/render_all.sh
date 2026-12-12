@@ -35,10 +35,22 @@ wait
 
 LIST=$(mktemp)
 ok=1
+mkdir -p "$MEDIA/padded"
 for sc in "${SCENES[@]}"; do
   set -- $sc
   f="$MEDIA/$2/videos/${1%.py}/1080p30/$2.mp4"
-  if [ -f "$f" ]; then echo "file '$f'" >> "$LIST"; else echo "missing: $f"; ok=0; fi
+  if [ -f "$f" ]; then
+    # 音声を映像の長さまで無音で延ばす（つないだときに音ずれしないように）
+    p="$MEDIA/padded/$2.mp4"
+    if ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$f" | grep -q .; then
+      ffmpeg -v error -y -i "$f" -c:v copy -af apad -c:a aac -b:a 160k -ar 48000 -ac 2 -shortest "$p"
+    else
+      ffmpeg -v error -y -i "$f" -f lavfi -i anullsrc=r=48000:cl=stereo -c:v copy -c:a aac -b:a 160k -shortest "$p"
+    fi
+    echo "file '$p'" >> "$LIST"
+  else
+    echo "missing: $f"; ok=0
+  fi
 done
 if [ $ok -eq 1 ]; then
   ffmpeg -v error -y -f concat -safe 0 -i "$LIST" -c copy output/sin_theta_full.mp4

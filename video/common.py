@@ -5,7 +5,19 @@ narration.md を台本として使い、字幕を消すか残すかを選べる�
 """
 
 from manim import *
+import json
+import os
+import pathlib
 import numpy as np
+
+# ---------------------------------------------------------------- ナレーション音声
+# make_voice.py が作る voice/index.json があれば、字幕と同時に音声を流す。
+# 環境変数 NO_VOICE=1 で無効（字幕だけの版）。
+_VDIR = pathlib.Path(__file__).parent / "voice"
+VOICE = {}
+if os.environ.get("NO_VOICE") != "1" and (_VDIR / "index.json").exists():
+    VOICE = json.loads((_VDIR / "index.json").read_text(encoding="utf-8"))["items"]
+VOICE_GAP = 0.45   # 音声のあとの間（秒）
 
 # ---------------------------------------------------------------- 配色
 FONT = "Noto Sans CJK JP"
@@ -155,6 +167,8 @@ class SubMixin:
     # -- 字幕
     def sub(self, text, extra=0.0):
         self.flush()
+        if text in VOICE:
+            self._sound(VOICE[text]["file"])
         new = make_sub(text)
         self._fix(new)
         if self.cur_sub is None:
@@ -165,6 +179,23 @@ class SubMixin:
             self.remove(old)
         self.cur_sub = new
         self.deadline = self.now() + reading_time(text) + extra
+        if text in VOICE:
+            v = VOICE[text]
+            self.deadline = self.now() - 0.4 + max(v["duration"] + VOICE_GAP, 1.2) + extra
+
+    def say(self, key, gap=0.3):
+        """字幕なしでナレーションだけ流す（yomi.EXTRA のキー）。"""
+        self.flush()
+        v = VOICE.get("@" + key)
+        if v is None:
+            return
+        self._sound(v["file"])
+        self.deadline = self.now() + v["duration"] + gap
+
+    def _sound(self, name):
+        # Scene.add_sound は、直前のアニメーションがキャッシュから再利用されると
+        # 音を捨ててしまう（skip_animations が立ったままになる）。直接書き込む。
+        self.renderer.file_writer.add_sound(str(_VDIR / name), self.renderer.time)
 
     def flush(self, pad=0.0):
         r = self.deadline - self.now() + pad
