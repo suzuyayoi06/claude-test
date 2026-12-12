@@ -136,6 +136,7 @@ class SubMixin:
         self.cur_sub = None
         self.deadline = 0.0
         self.header_group = VGroup()
+        self.sub_log = []   # 字幕ファイル（SRT）用：[文, 出た時刻, 消えた時刻]
 
     # -- 時刻
     def now(self):
@@ -171,6 +172,8 @@ class SubMixin:
             self._sound(VOICE[text]["file"])
         new = make_sub(text)
         self._fix(new)
+        self._close_log()
+        self.sub_log.append([text, self.now(), None])
         if self.cur_sub is None:
             self.play(FadeIn(new, shift=0.1 * UP), run_time=0.4)
         else:
@@ -202,8 +205,22 @@ class SubMixin:
         if r > 0.05:
             self.wait(r)
 
+    def _close_log(self):
+        if self.sub_log and self.sub_log[-1][2] is None:
+            self.sub_log[-1][2] = self.now()
+
+    def tear_down(self):
+        super().tear_down()
+        self._close_log()
+        d = pathlib.Path(config.media_dir) / "subs"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{type(self).__name__}.json").write_text(
+            json.dumps({"subs": self.sub_log, "duration": self.now()}, ensure_ascii=False),
+            encoding="utf-8")
+
     def end_sub(self):
         self.flush()
+        self._close_log()
         if self.cur_sub is not None:
             self.play(FadeOut(self.cur_sub), run_time=0.3)
             self.remove(self.cur_sub)
@@ -223,6 +240,7 @@ class SubMixin:
     def finish(self):
         """シーンの終わり：字幕を読み切ってから全部消す。"""
         self.flush(pad=0.5)
+        self._close_log()
         mobs = list(self.mobjects)
         if mobs:
             self.play(*[FadeOut(m) for m in mobs], run_time=0.8)

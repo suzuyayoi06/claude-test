@@ -17,7 +17,7 @@ SCENES=(
   "s06_arcsin.py S06Arcsin"
   "s07_obligations.py S07Obligations"
   "s08_metric.py S08Metric"
-  "s09_preview.py S09Preview"
+  "s09_ending.py S09Ending"
 )
 mkdir -p "$MEDIA" output
 for sc in "${SCENES[@]}"; do
@@ -53,8 +53,19 @@ for sc in "${SCENES[@]}"; do
   fi
 done
 if [ $ok -eq 1 ]; then
-  ffmpeg -v error -y -f concat -safe 0 -i "$LIST" -c copy output/sin_theta_full.mp4
+  # 音量をそろえる（loudnorm の 2 パス。YouTube の基準 -14 LUFS に合わせる）
+  LN="I=-14:TP=-1.5:LRA=11"
+  M=$(ffmpeg -hide_banner -nostats -f concat -safe 0 -i "$LIST" -vn \
+        -af loudnorm=$LN:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+  P=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(
+        "measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s" % (
+        d["input_i"], d["input_tp"], d["input_lra"], d["input_thresh"], d["target_offset"]))' <<< "$M")
+  ffmpeg -v error -y -f concat -safe 0 -i "$LIST" -c:v copy \
+    -af loudnorm=$LN:$P:linear=true -c:a aac -b:a 160k -ar 48000 -ac 2 \
+    -movflags +faststart output/sin_theta_full.mp4
   echo "-> output/sin_theta_full.mp4"
+  # 字幕ファイル（SRT）と概要欄（チャプター・クレジット）
+  python3 build_meta.py "$MEDIA"
 else
   echo "一部のシーンが失敗したので結合しませんでした"; rm -f "$LIST"; exit 1
 fi
