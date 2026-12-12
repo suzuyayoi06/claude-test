@@ -1,0 +1,49 @@
+#!/bin/bash
+# 全シーンを 1080p30 でレンダリングし、1 本の mp4 にまとめる。
+#   usage: ./render_all.sh [manim コマンド] [media_dir]
+#   並列数は環境変数 JOBS（既定 4）。シーンごとに別の media_dir を使うので、
+#   並列でも LaTeX のキャッシュが衝突しない。
+set -u
+cd "$(dirname "$0")"
+MANIM=${1:-manim}
+MEDIA=$(realpath -m "${2:-./media}")
+JOBS=${JOBS:-4}
+SCENES=(
+  "s01_hook.py S01Hook"
+  "s02_loop.py S02Loop"
+  "s03_gap.py S03Gap"
+  "s04_labels.py S04Labels"
+  "s05_proof.py S05Proof"
+  "s06_arcsin.py S06Arcsin"
+  "s07_obligations.py S07Obligations"
+  "s08_metric.py S08Metric"
+  "s09_preview.py S09Preview"
+)
+mkdir -p "$MEDIA" output
+for sc in "${SCENES[@]}"; do
+  set -- $sc
+  (
+    if $MANIM -qh --fps 30 --media_dir "$MEDIA/$2" "$1" "$2" > "$MEDIA/log_$2.txt" 2>&1; then
+      echo "done   $2"
+    else
+      echo "FAILED $2 (see $MEDIA/log_$2.txt)"
+    fi
+  ) &
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 2; done
+done
+wait
+
+LIST=$(mktemp)
+ok=1
+for sc in "${SCENES[@]}"; do
+  set -- $sc
+  f="$MEDIA/$2/videos/${1%.py}/1080p30/$2.mp4"
+  if [ -f "$f" ]; then echo "file '$f'" >> "$LIST"; else echo "missing: $f"; ok=0; fi
+done
+if [ $ok -eq 1 ]; then
+  ffmpeg -v error -y -f concat -safe 0 -i "$LIST" -c copy output/sin_theta_full.mp4
+  echo "-> output/sin_theta_full.mp4"
+else
+  echo "一部のシーンが失敗したので結合しませんでした"; rm -f "$LIST"; exit 1
+fi
+rm -f "$LIST"
