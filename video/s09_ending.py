@@ -79,7 +79,7 @@ class S09Ending(Base):
 
         cr_head = T("クレジット", size=24, color=THETA_C, weight=BOLD)
         rows = [
-            ("ナレーション", "VOICEVOX:No.7"),
+            ("ナレーション", "VOICEVOX:四国めたん"),
             ("アニメーション", "Manim Community"),
             ("数式", "LaTeX（XeLaTeX）"),
             ("フォント", "Noto Sans CJK JP"),

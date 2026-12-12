@@ -43,7 +43,7 @@ def post(url, data=None, ctype="application/json"):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--speaker", type=int, default=29)
+    ap.add_argument("--speaker", type=int, default=2)
     ap.add_argument("--speed", type=float, default=1.1)
     ap.add_argument("--host", default="http://127.0.0.1:50021")
     a = ap.parse_args()

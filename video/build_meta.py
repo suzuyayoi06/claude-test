@@ -41,7 +41,7 @@ DESCRIPTION = """\
 {chapters}
 
 ■ クレジット
-ナレーション：VOICEVOX:No.7
+ナレーション：VOICEVOX:四国めたん
 アニメーション：Manim Community
 数式：LaTeX（XeLaTeX）
 フォント：Noto Sans CJK JP

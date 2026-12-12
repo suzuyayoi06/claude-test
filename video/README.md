@@ -8,7 +8,7 @@
 - 字幕ファイル：`output/sin_theta_full.srt`（YouTube の「字幕」にアップロードできる。画面にも字幕は焼き込み済みなので、自動翻訳・検索用）
 - 概要欄：`output/youtube_description.txt`（チャプターの時刻・クレジット入り。そのまま貼れる）
 - サムネイル：`output/thumbnail.jpg`（1280×720、YouTube 用）／元画像 `output/thumbnail.png`（`manim -qh -s thumbnail.py Thumbnail`）
-- ナレーション音声：VOICEVOX「No.7（アナウンス）」。**公開するときは「VOICEVOX:No.7」のクレジットが必要**（エンディングと概要欄に記載済み）。
+- ナレーション音声：VOICEVOX「四国めたん（ノーマル）」。**公開するときは「VOICEVOX:四国めたん」のクレジットが必要**（エンディングと概要欄に記載済み）。
 - ナレーション台本：`narration.md`（画面下の字幕をそのまま書き出したもの）
 
 ## シーン構成
@@ -74,7 +74,7 @@ python3 -m venv venv && ./venv/bin/pip install manim
 - **終了画面**：最後の 20 秒（「ご視聴ありがとうございました」から）は、画面の右半分を空けてあります。YouTube Studio の「終了画面」で、右側に「登録」ボタンや「動画」の要素を置いてください（左側には赤い「チャンネル登録」の絵と、クレジットが出ています）。
 - **チャプター**：`output/youtube_description.txt` をそのまま概要欄に貼れば、チャプターが付きます（先頭が 0:00）。
 - **字幕**：`output/sin_theta_full.srt` を「字幕」→「ファイルをアップロード（タイミングあり）」で。
-- **クレジット**：VOICEVOX:No.7 の表記は動画内と概要欄の両方にあります。No.7 の規約では、非商用（収益化を含む）なら申請なしで使えますが、それ以外の商用利用は事前に確認が必要です。
+- **クレジット**：VOICEVOX:四国めたん の表記は動画内と概要欄の両方にあります。四国めたんの規約では、このクレジットを書けば商用・非商用どちらでも使えます（詳細は https://zunko.jp/con_ongen_kiyaku.html ）。
 - チャンネル名や制作者名は入れていません。入れる場合は `s09_ending.py` のクレジット欄と `build_meta.py` の `DESCRIPTION` に足してください。
 
 ## ナレーション音声
@@ -85,7 +85,7 @@ python3 -m venv venv && ./venv/bin/pip install manim
 2. エンジンを起動して（例：`docker run -p 50021:50021 voicevox/voicevox_engine:cpu-latest`）、音声を作ります。
 
 ```bash
-python3 make_voice.py --speaker 30 --speed 1.1   # 30 = No.7 アナウンス
+python3 make_voice.py --speaker 2 --speed 1.1    # 2 = 四国めたん ノーマル
 ```
 
 - 変わった文だけ作り直します。`voice/kana.txt` にエンジンが解釈した読み（カタカナ）が出るので、誤読はここで確認できます。
@@ -107,7 +107,7 @@ python3 make_voice.py --speaker 30 --speed 1.1   # 30 = No.7 アナウンス
 - 尺と本編の範囲：いまはシーン 1〜8 とまとめを 1 本につないでいる。シーン 5〜8 は「おまけ」と画面に表示。
 - メモのシーン 9（予告・地球の上の円）は作らないことにした。
 - アニメ／静止画の配分：おおむねメモの「見せ方の案」どおりにアニメにしている。
-- ナレーション：仮に VOICEVOX「No.7（アナウンス）」・話速 1.1 で入れている。口調・声の変更は `make_voice.py` の引数で。
+- ナレーション：VOICEVOX「四国めたん（ノーマル）」・話速 1.1 で入れている。口調・声の変更は `make_voice.py` の引数で。
 - タイトル・サムネイル：サムネイルは案を 1 枚作っただけ。タイトル案は下のとおり。
   - 「sinθ/θ → 1 の証明は循環論法？ ― 何を認めているのかを整理する」
   - 「教科書の sinθ/θ → 1 は循環している？ 扇形の面積と弧の長さの話」
